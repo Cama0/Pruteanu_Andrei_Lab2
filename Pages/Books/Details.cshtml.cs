@@ -27,7 +27,12 @@ namespace Pruteanu_Andrei_Lab2.Pages.Books
             {
                 return NotFound();
             }
-
+            Book = await _context.Book
+                .Include(b => b.Publisher)
+                .Include(b => b.Author)
+                .Include(b => b.BookCategories) // <-- ADAUGĂ ASTA
+                .ThenInclude(b => b.Category) // <-- ȘI ASTA
+                .FirstOrDefaultAsync(m => m.ID == id);
             var book = await _context.Book.FirstOrDefaultAsync(m => m.ID == id);
             if (book == null)
             {
