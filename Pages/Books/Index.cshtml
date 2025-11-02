@@ -10,29 +10,45 @@
 <p>
     <a asp-page="Create">Create New</a>
 </p>
+
+<form asp-page="./Index" method="get">
+    <div class="form-actions no-color">
+        <p>
+            Find by Book Title / Author Name:
+            <input type="text" name="SearchString" value="@Model.CurrentFilter" />
+            <input type="submit" value="Search" class="btn btn-primary" /> |
+            <a asp-page="./Index">Back to full List</a>
+        </p>
+    </div>
+</form>
+
 <table class="table">
     <thead>
-        <tr>
-            <th>
+    <tr>
+        <th>
+            <a asp-page="./Index" asp-route-sortOrder="@Model.TitleSort" asp-route-currentFilter="@Model.CurrentFilter">
                 @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Title)
-            </th>
-            <th>
+            </a>
+        </th>
+        <th>
+            <a asp-page="./Index" asp-route-sortOrder="@Model.AuthorSort" asp-route-currentFilter="@Model.CurrentFilter">
                 @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Author.FullName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Price)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().PublishingDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Publisher)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().BookCategories)
-            </th>
-            <th></th>
-        </tr>
+            </a>
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Price)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().PublishingDate)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().Publisher)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.BookD.Books.FirstOrDefault().BookCategories)
+        </th>
+        <th></th>
+    </tr>
     </thead>
     <tbody>
         @foreach (var item in Model.BookD.Books)

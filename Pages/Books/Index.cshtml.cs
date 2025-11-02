@@ -23,18 +23,50 @@ namespace Pruteanu_Andrei_Lab2.Pages.Books
         public BookData BookD { get; set; }
         public int BookID { get; set; }
         public int CategoryID { get; set; }
+        public string TitleSort { get; set; }
+        public string AuthorSort { get; set; }
+        public string CurrentFilter { get; set; }
 
-        public async Task OnGetAsync(int? id, int? categoryID)
+        public async Task OnGetAsync(int? id, int? categoryID, string sortOrder, string searchString)
         {
             BookD = new BookData();
 
-            BookD.Books = await _context.Book
+            TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = sortOrder == "author" ? "author_desc" : "author";
+
+            CurrentFilter = searchString; 
+
+            IQueryable<Book> booksIQ = _context.Book
+                .Include(b => b.Author)
                 .Include(b => b.Publisher)
-                .Include(b => b.Author) // <- CORECȚIE (din Lab 2)
                 .Include(b => b.BookCategories)
-                .ThenInclude(b => b.Category)
-                .AsNoTracking()
-                .OrderBy(b => b.Title).ToListAsync();
+                .ThenInclude(b => b.Category);
+
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                booksIQ = booksIQ.Where(s => s.Title.Contains(searchString)
+                                             || (s.Author != null && 
+                                                 (s.Author.FirstName.Contains(searchString) 
+                                                  || s.Author.LastName.Contains(searchString))));
+            }
+
+            switch (sortOrder)
+            {
+                case "title_desc":
+                    booksIQ = booksIQ.OrderByDescending(s => s.Title);
+                    break;
+                case "author":
+                    booksIQ = booksIQ.OrderBy(s => s.Author.FullName);
+                    break;
+                case "author_desc":
+                    booksIQ = booksIQ.OrderByDescending(s => s.Author.FullName);
+                    break;
+                default:
+                    booksIQ = booksIQ.OrderBy(s => s.Title); 
+                    break;
+            }
+
+            BookD.Books = await booksIQ.AsNoTracking().ToListAsync();
 
             if (id != null)
             {
