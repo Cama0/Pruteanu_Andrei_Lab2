@@ -1,12 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pruteanu_Andrei_Lab2.Data;
+using Microsoft.AspNetCore.Identity;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddDbContext<Pruteanu_Andrei_Lab2Context>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Pruteanu_Andrei_Lab2Context") ?? throw new InvalidOperationException("Connection string 'Pruteanu_Andrei_Lab2Context' not found.")));
+
+builder.Services.AddDbContext<LibraryIdentityContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("LibraryIdentityContextConnection") 
+                      ?? throw new InvalidOperationException("Connection string 'LibraryIdentityContextConnection' not found.")));
+
+builder.Services.AddDefaultIdentity<IdentityUser>(options => 
+        options.SignIn.RequireConfirmedAccount = false)
+    .AddEntityFrameworkStores<LibraryIdentityContext>();
 
 var app = builder.Build();
 

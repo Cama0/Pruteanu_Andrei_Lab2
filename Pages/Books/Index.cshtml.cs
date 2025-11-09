@@ -56,10 +56,12 @@ namespace Pruteanu_Andrei_Lab2.Pages.Books
                     booksIQ = booksIQ.OrderByDescending(s => s.Title);
                     break;
                 case "author":
-                    booksIQ = booksIQ.OrderBy(s => s.Author.FullName);
+                    booksIQ = booksIQ.OrderBy(s => s.Author.FirstName)
+                        .ThenBy(s => s.Author.LastName);
                     break;
                 case "author_desc":
-                    booksIQ = booksIQ.OrderByDescending(s => s.Author.FullName);
+                    booksIQ = booksIQ.OrderByDescending(s => s.Author.FirstName)
+                        .ThenByDescending(s => s.Author.LastName);
                     break;
                 default:
                     booksIQ = booksIQ.OrderBy(s => s.Title); 
