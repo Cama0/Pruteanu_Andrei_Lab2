@@ -5,7 +5,15 @@ using Microsoft.AspNetCore.Identity;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Books");
+    options.Conventions.AllowAnonymousToPage("/Books/Index");
+    options.Conventions.AllowAnonymousToPage("/Books/Details");
+    options.Conventions.AuthorizeFolder("/Members", "AdminPolicy");
+    options.Conventions.AuthorizeFolder("/Publishers", "AdminPolicy");
+    options.Conventions.AuthorizeFolder("/Categories", "AdminPolicy");
+});
 builder.Services.AddDbContext<Pruteanu_Andrei_Lab2Context>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Pruteanu_Andrei_Lab2Context") ?? throw new InvalidOperationException("Connection string 'Pruteanu_Andrei_Lab2Context' not found.")));
 
@@ -15,7 +23,13 @@ builder.Services.AddDbContext<LibraryIdentityContext>(options =>
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => 
         options.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<LibraryIdentityContext>();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminPolicy", policy => policy.RequireRole("Admin"));
+});
 
 var app = builder.Build();
 

@@ -127,8 +127,9 @@ namespace Pruteanu_Andrei_Lab2.Areas.Identity.Pages.Account
         {
             _logger.LogInformation("User created a new account with password.");
             
-            Member = new Member(); 
+            await _userManager.AddToRoleAsync(user, "User");
             
+            Member = new Member(); 
             Member.Email = Input.Email;
             _context.Member.Add(Member);
             await _context.SaveChangesAsync();
